@@ -1,13 +1,33 @@
-import { createSection, defaultAnimation, defaultPlayback, defaultSectionLayout, sectionImage, sectionLibrary } from "@/data/section-library";
+import { createSection, defaultAnimation, defaultCardStyle, defaultPlayback, defaultSectionLayout, sectionImage, sectionLibrary } from "@/data/section-library";
 import { defaultTheme, products } from "@/data/storefront";
 import { isLocalImage } from "@/lib/local-image";
 import { boundedNumber, choice, hasUniqueIds, isRecord, readScalars } from "@/lib/theme-schema";
 import { normalizeHex } from "@/lib/theme-values";
 import { alignmentOptions, loadingStyles, themeFonts, type NavigationItem, type ThemeConfig } from "@/types/theme";
-import { animationEasings, animationTypes, imageFits, imagePositions, imageRatios, type CarouselOptions, type SectionAnimation, type SectionImage, type SectionKind, type SectionLayout, type StoreSection } from "@/types/store-section";
+import { animationEasings, animationTypes, carouselDirections, carouselTransitions, imageFits, imagePositions, imageRatios, type CarouselOptions, type ProductCardStyle, type SectionAnimation, type SectionImage, type SectionKind, type SectionLayout, type StoreSection } from "@/types/store-section";
 
 export const themeStorageKey = "qubegrid.theme.v2";
 const legacyKey = "qubegrid.theme.v1";
+const catalogIds = new Set(products.map(product => product.id));
+
+function readProductIds(value: unknown, defaults: string[]) {
+  return Array.isArray(value)
+    ? [...new Set(value.filter((id): id is string => typeof id === "string" && catalogIds.has(id)))]
+    : defaults;
+}
+
+function readCardStyle(value: unknown): ProductCardStyle {
+  if (!isRecord(value)) return defaultCardStyle;
+  return {
+    ...readScalars(value, defaultCardStyle),
+    radius: boundedNumber(value.radius, defaultCardStyle.radius, 0, 40),
+    ratio: choice(value.ratio, ["Portrait", "Square", "Landscape"], defaultCardStyle.ratio),
+    hover: choice(value.hover, ["Lift", "Zoom", "None"], defaultCardStyle.hover),
+    shadow: choice(value.shadow, ["None", "Soft", "Strong"], defaultCardStyle.shadow),
+    columns: Math.round(boundedNumber(value.columns, defaultCardStyle.columns, 2, 6)),
+    gap: boundedNumber(value.gap, defaultCardStyle.gap, 4, 36),
+  };
+}
 
 function readLinks(value: unknown, fallback: NavigationItem[]) {
   if (!Array.isArray(value)) return fallback;
@@ -74,7 +94,13 @@ function readPlayback(value: unknown): CarouselOptions {
     ...settings,
     arrows: settings.arrows || !settings.dots,
     interval: boundedNumber(value.interval, defaultPlayback.interval, 2, 15),
-    transition: choice(value.transition, ["Slide", "Fade"], defaultPlayback.transition),
+    transition: choice(value.transition, carouselTransitions, defaultPlayback.transition),
+    direction: choice(value.direction, carouselDirections, defaultPlayback.direction),
+    easing: choice(value.easing, animationEasings, defaultPlayback.easing),
+    duration: boundedNumber(value.duration, defaultPlayback.duration, 100, 1500),
+    gap: boundedNumber(value.gap, defaultPlayback.gap, 0, 36),
+    mobileItems: Math.round(boundedNumber(value.mobileItems, defaultPlayback.mobileItems, 1, 2)),
+    tabletItems: Math.round(boundedNumber(value.tabletItems, defaultPlayback.tabletItems, 1, 4)),
   };
 }
 
@@ -96,26 +122,27 @@ function readSection(value: unknown): StoreSection | null {
 
   switch (section.type) {
     case "products": {
-      const ids = config.selectedIds;
-      const selectedIds = Array.isArray(ids) ? products.filter(product => ids.includes(product.id)).map(product => product.id) : section.config.selectedIds;
+      const selectedIds = readProductIds(config.selectedIds, section.config.selectedIds);
       return { ...section, ...common, config: {
         ...readScalars(config, section.config), selectedIds,
+        card: readCardStyle(config.card),
         count: Math.round(boundedNumber(config.count, section.config.count, 1, products.length)),
       } };
     }
     case "slideshow": return { ...section, ...common, config: {
       ...readScalars(config, section.config),
+      presentation: choice(config.presentation, ["Split", "Editorial"], "Split"),
       playback: readPlayback(config.playback),
       slides: readItems(config.slides, section.config.slides, (entry, id) => ({
-        ...readScalars(entry, { id, title: "", description: "", button: "", buttonUrl: "" }),
+        ...readScalars(entry, { id, eyebrow: "", title: "", description: "", button: "", buttonUrl: "" }),
         id, image: readImage(entry.image),
       })),
     } };
     case "productCarousel": {
-      const ids = config.selectedIds;
       return { ...section, ...common, config: {
         ...readScalars(config, section.config),
-        selectedIds: Array.isArray(ids) ? products.filter(product => ids.includes(product.id)).map(product => product.id) : section.config.selectedIds,
+        selectedIds: readProductIds(config.selectedIds, section.config.selectedIds),
+        card: readCardStyle(config.card),
         count: Math.round(boundedNumber(config.count, section.config.count, 1, products.length)),
         perView: Math.round(boundedNumber(config.perView, section.config.perView, 1, 3)),
         playback: readPlayback(config.playback),
@@ -124,9 +151,11 @@ function readSection(value: unknown): StoreSection | null {
     case "gallery":
       return { ...section, ...common, config: {
         ...readScalars(config, section.config),
+        presentation: choice(config.presentation, ["Gallery", "Categories", "Social", "Brands"], "Gallery"),
+        playback: readPlayback(config.playback),
         columns: Math.round(boundedNumber(config.columns, 3, 1, 4)),
         images: readItems(config.images, section.config.images, (entry, id) => ({
-          id, image: readImage(entry.image), caption: typeof entry.caption === "string" ? entry.caption : "",
+          ...readScalars(entry, { caption: "", url: "" }), id, image: readImage(entry.image),
         })),
       } };
     case "imageText": return { ...section, ...common, config: {

@@ -1,7 +1,7 @@
 import type { LocalImage, alignmentOptions, widthOptions } from "./theme";
 
 export const imageFits = ["Cover", "Contain"] as const;
-export const imagePositions = ["Center", "Upper third", "Top", "Bottom", "Left", "Right"] as const;
+export const imagePositions = ["Center", "Upper third", "Upper right", "Top", "Bottom", "Left", "Right"] as const;
 export const imageRatios = ["Auto", "Square", "Landscape", "Portrait"] as const;
 
 export interface ImageAppearance {
@@ -37,6 +37,20 @@ export interface ProductConfig {
   showPrices: boolean;
   count: number;
   selectedIds: string[];
+  card: ProductCardStyle;
+}
+
+export interface ProductCardStyle {
+  radius: number;
+  ratio: "Portrait" | "Square" | "Landscape";
+  hover: "Lift" | "Zoom" | "None";
+  shadow: "None" | "Soft" | "Strong";
+  secondary: boolean;
+  badges: boolean;
+  quickView: boolean;
+  wishlist: boolean;
+  columns: number;
+  gap: number;
 }
 
 export interface SectionLayout {
@@ -50,7 +64,8 @@ export interface SectionLayout {
 
 export interface SectionCopy { title: string; description: string }
 export interface SectionAction { button: string; buttonUrl: string }
-export interface GalleryEntry { id: string; image: SectionImage; caption: string }
+export interface GalleryEntry { id: string; image: SectionImage; caption: string; url: string }
+export type GalleryPresentation = "Gallery" | "Categories" | "Social" | "Brands";
 export interface TestimonialEntry { id: string; quote: string; name: string; role: string }
 export interface FaqEntry { id: string; question: string; answer: string }
 
@@ -66,8 +81,19 @@ export interface SectionAnimation {
   reveal: boolean;
 }
 
+export const carouselTransitions = ["Slide", "Fade", "Crossfade", "Zoom"] as const;
+export const carouselDirections = ["Right to left", "Left to right"] as const;
+
 export interface CarouselOptions {
-  transition: "Slide" | "Fade";
+  transition: (typeof carouselTransitions)[number];
+  direction: (typeof carouselDirections)[number];
+  duration: number;
+  easing: (typeof animationEasings)[number];
+  pauseOnHover: boolean;
+  pauseOnFocus: boolean;
+  gap: number;
+  mobileItems: number;
+  tabletItems: number;
   interval: number;
   autoplay: boolean;
   loop: boolean;
@@ -78,14 +104,15 @@ export interface CarouselOptions {
 export interface Slide extends SectionCopy, SectionAction {
   id: string;
   image: SectionImage;
+  eyebrow: string;
 }
 
 export interface SectionConfigs {
   hero: HeroConfig;
   products: ProductConfig;
-  slideshow: SectionCopy & { slides: Slide[]; playback: CarouselOptions };
+  slideshow: SectionCopy & { slides: Slide[]; playback: CarouselOptions; presentation: "Split" | "Editorial" };
   productCarousel: ProductConfig & { perView: number; playback: CarouselOptions };
-  gallery: SectionCopy & { images: GalleryEntry[]; columns: number };
+  gallery: SectionCopy & { images: GalleryEntry[]; columns: number; presentation: GalleryPresentation; playback: CarouselOptions };
   imageText: SectionCopy & SectionAction & { media: SectionImage; placement: "Left" | "Right" };
   richText: SectionCopy & SectionAction & { body: string; format: "Paragraphs" | "Bullets" };
   promotion: SectionCopy & SectionAction & { eyebrow: string };

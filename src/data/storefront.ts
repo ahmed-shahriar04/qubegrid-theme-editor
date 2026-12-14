@@ -1,17 +1,17 @@
 import type { ThemeConfig } from "@/types/theme";
-import { createSection } from "./section-library";
+import { defaultStorefrontSections } from "./default-sections";
 
 export { products } from "./products";
 
 export const defaultTheme: ThemeConfig = {
   general: {
     name: "Urban Studio",
-    description: "Considered essentials for everyday living.",
+    description: "An independent fashion and lifestyle studio for everyday essentials.",
     tagline: "",
     primary: "#25231F",
     secondary: "#FFFFFF",
     accent: "#8B5739",
-    background: "",
+    background: "#FFFFFF",
     text: "",
     font: "Inter",
     fontSize: 16,
@@ -30,14 +30,15 @@ export const defaultTheme: ThemeConfig = {
     logoWidth: 144,
     logoAlignment: "Left",
     showAnnouncement: true,
-    announcement: "Complimentary shipping on orders over $100",
-    announcementBackground: "",
+    announcement: "The new season edit is here · Shop new arrivals",
+    announcementBackground: "#EEE8DF",
     announcementText: "",
     announcementMotion: false,
     navigation: [
-      { id: "shop", label: "Shop", url: "#featured" },
-      { id: "collections", label: "Collections", url: "#collection" },
-      { id: "about", label: "About", url: "#about" },
+      { id: "arrivals", label: "New arrivals", url: "#arrivals" },
+      { id: "shop", label: "Shop", url: "#categories" },
+      { id: "collections", label: "Collections", url: "#collections" },
+      { id: "about", label: "The studio", url: "#studio" },
     ],
     background: "",
     text: "",
@@ -46,25 +47,29 @@ export const defaultTheme: ThemeConfig = {
     sticky: false,
   },
   footer: {
-    description: "Considered essentials for everyday living.",
+    description: "An independent fashion and lifestyle studio. Thoughtfully chosen, made for repeat wear.",
     copyright: "© 2026 Urban Studio",
     socials: [
       { id: "instagram", label: "Instagram", url: "" },
       { id: "facebook", label: "Facebook", url: "" },
       { id: "pinterest", label: "Pinterest", url: "" },
     ],
-    links: [],
+    links: [
+      { id: "shop", label: "Shop the edit", url: "#featured" },
+      { id: "studio", label: "About the studio", url: "#studio" },
+      { id: "faq", label: "Frequently asked questions", url: "#questions" },
+    ],
     logoUrl: "",
     logoUpload: null,
-    email: "",
+    email: "hello@urbanstudio.example",
     phone: "",
     address: "",
-    background: "",
+    background: "#EFEAE2",
     text: "",
     layout: "Columns",
-    columns: 2,
-    backToTop: false,
+    columns: 4,
+    backToTop: true,
   },
-  sections: [createSection("hero", "collection"), createSection("products", "featured")],
+  sections: defaultStorefrontSections(),
 };
 

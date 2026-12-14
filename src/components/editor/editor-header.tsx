@@ -1,5 +1,6 @@
 import { useRef } from "react";
-import { Moon, RotateCcw, Save, Sun } from "lucide-react";
+import { ExternalLink, Moon, RotateCcw, Save, Sun } from "lucide-react";
+import { useLivePreview } from "@/hooks/use-live-preview";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useThemeEditor } from "@/state/theme-editor-state";
@@ -8,7 +9,8 @@ import { HistoryControls } from "./history-controls";
 export function EditorHeader({ dark, onAppearanceChange }: { dark: boolean; onAppearanceChange: () => void }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const confirmedReset = useRef(false);
-  const { canReset, dirty, feedback, save, reset } = useThemeEditor();
+  const { theme, canReset, dirty, feedback, save, reset } = useThemeEditor();
+  const openLivePreview = useLivePreview(theme);
 
   return (
     <header className="editor-header">
@@ -41,6 +43,10 @@ export function EditorHeader({ dark, onAppearanceChange }: { dark: boolean; onAp
             </DialogFooter>
           </DialogContent>
         </Dialog>
+        <Button type="button" variant="secondary" className="live-preview-button" onClick={openLivePreview}
+          aria-label="Live Preview" title="Open live storefront preview in a new tab">
+          <ExternalLink size={15} aria-hidden="true" /><span>Live Preview</span>
+        </Button>
         <Button type="button" data-variant="default" disabled={!dirty} onClick={save} aria-label="Save Changes">
           <Save size={15} /><span className="save-label">Save Changes</span><span className="save-label-short">Save</span>
         </Button>

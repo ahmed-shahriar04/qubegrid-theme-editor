@@ -39,12 +39,24 @@ export interface ThemeConfig {
   sections: StoreSection[];
 }
 
+export const productCategories = ["Men’s clothing", "Women’s clothing", "T-shirts", "Shirts", "Jackets", "Bags", "Shoes", "Accessories"] as const;
+export type ProductCategory = (typeof productCategories)[number];
+export interface ProductColor { name: string; hex: string }
+
 export interface Product {
   id: string;
   name: string;
   price: number;
   image: string;
   imageAlt: string;
+  category: ProductCategory;
+  description: string;
+  previousPrice?: number;
+  badge?: string;
+  secondaryImage: string;
+  gallery: { src: string; alt: string }[];
+  colors: ProductColor[];
+  sizes: string[];
 }
 
 export type FixedSection = Exclude<keyof ThemeConfig, "sections">;

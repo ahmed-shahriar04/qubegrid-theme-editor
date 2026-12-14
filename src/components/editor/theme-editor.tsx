@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useEditorPreferences } from "@/hooks/use-editor-preferences";
 import { useEditorView } from "@/hooks/use-editor-view";
-import { sectionReplayEvent } from "@/lib/section-preview";
+import { carouselReplayEvent, sectionReplayEvent } from "@/lib/section-preview";
 import { ThemeProvider } from "@/state/theme-editor-state";
 import { EditorHeader } from "./editor-header";
 import { EditorNavigation } from "./editor-navigation";
@@ -32,7 +32,11 @@ function EditorWorkspace() {
   useEffect(() => {
     const closeDrawer = () => setDrawerOpen(false);
     window.addEventListener(sectionReplayEvent, closeDrawer);
-    return () => window.removeEventListener(sectionReplayEvent, closeDrawer);
+    window.addEventListener(carouselReplayEvent, closeDrawer);
+    return () => {
+      window.removeEventListener(sectionReplayEvent, closeDrawer);
+      window.removeEventListener(carouselReplayEvent, closeDrawer);
+    };
   }, [setDrawerOpen]);
 
   return (

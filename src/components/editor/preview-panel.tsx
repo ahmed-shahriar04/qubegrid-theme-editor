@@ -26,7 +26,7 @@ export function PreviewPanel({ mode, onModeChange }: { mode: PreviewMode; onMode
         </div>
       </div>
       <div className="preview-stage" role="region" aria-label="Preview workspace" tabIndex={0}>
-        <div className="preview-frame" data-mode={mode}><Storefront /></div>
+        <div className="preview-frame" data-mode={mode}><Storefront theme={theme} /></div>
       </div>
     </section>
   );

@@ -597,3 +597,9 @@
 .builder-anchor { display: grid; gap: 5px; margin-top: 14px; color: var(--editor-label); font-size: 0.73rem; }
 .builder-anchor input { min-width: 0; padding: 5px 8px; border: 1px solid var(--input); border-radius: 5px; }
 .builder-anchor input:focus-visible { outline: 2px solid var(--ring); }
+
+.live-preview-button { min-width: 34px; }
+@media (max-width: 680px) {
+  .live-preview-button span { display: none; }
+}
+.product-picker { max-block-size: 18rem; overflow-y: auto; padding-inline: 3px; }

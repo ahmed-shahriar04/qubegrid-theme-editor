@@ -1,30 +1,32 @@
 # QubeGrid Theme Editor
 
-A visual storefront builder for the Urban Studio sample shop. Edit the storefront, preview it at desktop and mobile widths, and save the draft in the current browser.
+A browser-local visual builder for Urban Studio, a sample fashion storefront. Edit a theme, inspect the embedded desktop or mobile preview, or open **Live Preview** to see the current draft in a full-width tab.
 
-**Live demo** · Pending deployment
+**Live demo** · [Existing deployment](https://qubegrid-theme-customizer.netlify.app). Phase 4.7 is prepared locally.
 
 ## Builder features
 
-- Edit the storefront identity, colors, typography, buttons, spacing, and width. Customize the fixed header and footer, including navigation links, logos, contact information, and the announcement bar.
-- Add, duplicate, hide, remove, and reorder sections from **General → Storefront sections**. Each instance has its own content, layout, and animation. The Hero and Featured Products sidebar shortcuts open the first instance of their type.
-- Choose from Hero Banner, Featured Products, Slideshow, Product Carousel, Image Gallery, Image with Text, Rich Text, Promotional Banner, Testimonials, FAQ Accordion, Newsletter Form Preview, and Spacer or Divider.
-- Use an image URL or choose a local image. Galleries and slides have editable order, alt text, fit, position, aspect ratio, corners, and overlays. Slideshows and product carousels can loop and autoplay, with manual controls and reduced-motion support.
-- Replay section animations or open an explicit preview for the selected loading style. Loading previews have no effect on application startup.
-- The collapsible sidebar and light or dark dashboard appearance are saved separately from the storefront. Desktop settings and preview panes scroll independently.
+- The five settings categories are General, Header, Hero Section, Featured Products, and Footer. Edit store identity, colors, typography, buttons, spacing, navigation, and fixed header and footer content.
+- Open **General → Storefront sections** to add, duplicate, hide, remove, and reorder section instances. The Hero and Featured Products shortcuts open the first instance of their type.
+- The default storefront includes an editorial slideshow, category and collection galleries, trending and new-arrival grids, promotional imagery, product and brand carousels, testimonials, a social gallery, newsletter, FAQ, and a multi-column footer.
+- The 27-product catalog powers configurable grids and carousels. Card settings control image ratio, radius, hover effects, shadows, secondary imagery, badges, actions, columns, and spacing. Product details include a photo gallery, color, size, quantity, and an in-memory wishlist.
+- Carousels support horizontal sliding in either direction, fade, crossfade, zoom, and configurable timing. They support touch swipe, keyboard navigation, optional looping and autoplay, pause controls, and reduced motion. Use **Replay carousel animation** to see the selected transition.
+- Use a URL or a local file for section images. Image controls include alt text, fit, position, aspect ratio, radius, and overlay. Slides and multi-image galleries can be reordered.
+- Replay section animations from settings, or open a loading preview for Spinner, Brand logo, Progress indicator, Pulse, or Skeleton preview. Set loading appearance to None to disable the sample.
+- The collapsible sidebar and dashboard light or dark appearance are saved independently of the storefront. Desktop settings and the embedded preview scroll independently.
 
 ## Run locally
 
-The application uses Next.js App Router, React, TypeScript, Tailwind CSS, shadcn/ui, Framer Motion, dnd-kit, Lucide, and self-hosted Inter. Use Node.js 24 LTS and npm.
+The stack is Next.js App Router, React, TypeScript, Tailwind CSS, shadcn/ui, Framer Motion, dnd-kit, Lucide, and locally hosted Inter. Use Node.js 24 LTS and npm.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000).
+Open [localhost:3000](http://localhost:3000) for the editor or [localhost:3000/preview](http://localhost:3000/preview) for the standalone storefront.
 
-### Production checks
+### Production and hosting
 
 ```sh
 npm run lint
@@ -33,14 +35,15 @@ npx tsc --noEmit
 npm run start
 ```
 
-Use the Next.js preset and Node.js 24.x on Vercel. The default build settings work without environment variables or a custom output directory.
+Use the framework defaults for Next.js on Netlify or Vercel with Node.js 24.x. The app needs no environment variables, custom redirects, or export directory. The production build emits both editor and preview routes. After publishing, check direct navigation to /preview, refreshing that route, and opening a linked draft preview from the editor. [Netlify Next.js guide](https://docs.netlify.com/build/frameworks/framework-setup-guides/nextjs/overview/)
 
 ## Architecture and saving
 
-- [Editor components](src/components/editor) render the dashboard, settings panels, and responsive preview. Editor preferences and the selected section are UI state.
-- [Theme and section types](src/types) define a discriminated union of typed section configurations. [Settings components](src/components/settings) reuse typed fields, image controls, and accessible sortable lists. [Storefront components](src/components/storefront) use scoped CSS custom properties and a shared carousel.
-- [State and persistence](src/state) keep the theme draft and saved snapshot in a React Context and reducer. The draft contains one ordered section list. Save Changes writes it to `qubegrid.theme.v2`. The reader validates saved data, migrates the earlier `qubegrid.theme.v1` format, and falls back to defaults if neither snapshot is usable.
-- History records up to 50 edits, groups text-entry changes, and may retain fewer entries for drafts with many large image replacements. Save failures leave the draft intact. Reset restores defaults in the editor after confirmation. Save to keep those defaults after reloading.
+- [Editor components](src/components/editor) render the toolbar, navigation, settings panels, and embedded preview. [Settings components](src/components/settings) reuse typed fields, image controls, and accessible sortable collections.
+- [Theme and section interfaces](src/types) define the available settings. The [storefront](src/components/storefront) renders those settings in both previews and uses scoped CSS custom properties for theme colors and layout.
+- [Theme state](src/state) uses React Context and a reducer with a draft, a saved snapshot, and history. Save Changes writes the ordered section list and settings to qubegrid.theme.v2 in localStorage. The reader validates saved values and migrates qubegrid.theme.v1. Undo and Redo keep a bounded history for the current editor session. Reset restores defaults in the draft after confirmation.
+- [Full preview](src/app/preview) uses a same-origin BroadcastChannel associated with the editor that opened it. The editor sends unsaved snapshots and replay events without writing either to browser storage. Direct visits and linked previews without a responding editor start with the saved theme or defaults.
+- Product details, carousel positions, animation playback, and wishlist selections are storefront UI state. They do not enter editor history or change the saved theme.
 
 ## Keyboard shortcuts
 
@@ -48,14 +51,15 @@ Use the Next.js preset and Node.js 24.x on Vercel. The default build settings wo
 | --- | --- |
 | Undo | Ctrl/Cmd + Z |
 | Redo | Ctrl/Cmd + Shift + Z or Ctrl + Y |
-| Reorder | Focus the handle, press Space, use the arrow keys, then press Space to drop or Escape to cancel |
-| Carousel navigation | Focus a carousel control and use Left or Right |
+| Reorder | Focus a handle, press Space, move with the arrow keys, then press Space to drop or Escape to cancel |
+| Carousel navigation | Focus a carousel control and press Left or Right |
+| Close product details or the storefront mobile menu | Escape |
 
 Text fields retain native editing shortcuts.
 
 ## Limitations
 
-- The catalog is mock data. The newsletter form only demonstrates the interaction and does not send or store email addresses.
-- Settings and selected images are browser-local, and history resets on reload. Local images are limited to 1 MiB per file and count toward the browser storage quota. Optional URL images depend on their hosts.
-- Rich Text supports paragraphs and bullet lists with a heading and optional call to action. The storefront favicon appears in the preview toolbar and does not change the editor tab icon.
-- No backend, credentials, or external API are needed.
+- Theme settings and selected images stay in the current browser. Local images are limited to 1 MiB per file and count toward the storage quota. Save failures keep the draft available for retry. URL images depend on their hosts.
+- Live draft updates require BroadcastChannel and a same-origin editor tab. The standalone tab retains its last received snapshot until refreshed or reconnected.
+- The catalog, variants, and wishlist are frontend demonstrations. Wishlist selections reset when their storefront unmounts. The newsletter preview stores and sends no addresses. No backend or external API is required.
+- Product detail images include alternate crops of the same original photography. Catalog and campaign images are bundled locally. The studio editorial photograph is sourced from Pexels. [Studio photograph](https://www.pexels.com/photo/hanged-clothes-on-a-clothes-rack-4641825/) · [Pexels license](https://www.pexels.com/license/)

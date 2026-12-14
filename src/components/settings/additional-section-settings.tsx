@@ -1,26 +1,14 @@
 import { sectionImage } from "@/data/section-library";
 import { previewLink } from "@/lib/theme-values";
 import { useStoreSection } from "@/state/theme-editor-state";
-import type { SectionAction, SectionCopy, StoreSection } from "@/types/store-section";
+import type { StoreSection } from "@/types/store-section";
 import { NumberSetting, SettingsGroup } from "./builder-fields";
 import { CollectionSettings } from "./collection-settings";
+import { PlaybackSettings } from "./carousel-settings";
 import { ImageSettings } from "./image-settings";
+import { ActionFields, CopyFields } from "./section-copy-fields";
 import { ChoiceSetting } from "./settings-fields";
 import { SettingsForm } from "./settings-form";
-
-export function CopyFields({ copy, onChange }: { copy: SectionCopy; onChange: (patch: Partial<SectionCopy>) => void }) {
-  return <SettingsForm fields={[
-    { type: "text", label: "Heading", value: copy.title, onChange: title => onChange({ title }) },
-    { type: "textarea", label: "Description", value: copy.description, onChange: description => onChange({ description }) },
-  ]} />;
-}
-
-export function ActionFields({ action, onChange }: { action: SectionAction; onChange: (patch: Partial<SectionAction>) => void }) {
-  return <SettingsForm fields={[
-    { type: "text", label: "Button label", value: action.button, onChange: button => onChange({ button }) },
-    { type: "url", label: "Button URL", value: action.buttonUrl, validateUrl: previewLink, onChange: buttonUrl => onChange({ buttonUrl }) },
-  ]} />;
-}
 
 type ContentSection = StoreSection<"gallery" | "imageText" | "richText" | "promotion" | "testimonials" | "faq" | "newsletter">;
 
@@ -57,18 +45,27 @@ function AdditionalFields({ section }: { section: ContentSection }) {
 function GallerySettings({ section }: { section: StoreSection<"gallery"> }) {
   const { setConfig, update } = useStoreSection(section);
   return (
+    <>
     <SettingsGroup label="Gallery images">
+      <ChoiceSetting label="Gallery presentation" value={section.config.presentation} options={["Gallery", "Categories", "Social", "Brands"]}
+        onChange={value => setConfig("presentation", value)} />
       <NumberSetting label="Gallery columns" min={1} max={4} value={section.config.columns} onChange={value => setConfig("columns", value)} />
       <CollectionSettings noun="Image" items={section.config.images} name={item => item.caption}
-        makeItem={id => ({ id, caption: "New image", image: sectionImage() })}
+        makeItem={id => ({ id, caption: "New image", url: "", image: sectionImage() })}
         onChange={(change, discrete) => update(current => ({ ...current, config: { ...current.config, images: change(current.config.images) } }), discrete)}
         render={(item, change) => (
           <>
-            <SettingsForm fields={[{ type: "text", label: "Caption", value: item.caption, onChange: caption => change(current => ({ ...current, caption })) }]} />
+            <SettingsForm fields={[
+              { type: "text", label: "Caption or brand name", value: item.caption, onChange: caption => change(current => ({ ...current, caption })) },
+              { type: "url", label: "Image link", value: item.url, validateUrl: previewLink, onChange: url => change(current => ({ ...current, url })) },
+            ]} />
             <ImageSettings image={item.image} onChange={(apply, discrete) => change(current => ({ ...current, image: apply(current.image) }), discrete)} />
           </>
         )} />
     </SettingsGroup>
+    {section.config.presentation === "Brands" && <PlaybackSettings playback={section.config.playback} sectionId={section.id} multiple
+      onChange={patch => update(current => ({ ...current, config: { ...current.config, playback: { ...current.config.playback, ...patch } } }))} />}
+    </>
   );
 }
 

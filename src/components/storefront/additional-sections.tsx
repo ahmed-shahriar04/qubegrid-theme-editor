@@ -3,6 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { storefrontLink } from "@/lib/storefront-links";
 import type { SectionAction, SectionCopy, StoreSection } from "@/types/store-section";
 import { StorefrontImage } from "./storefront-image";
+import { Carousel } from "./carousel";
 
 export function SectionHeading({ copy }: { copy: SectionCopy }) {
   if (!copy.title.trim() && !copy.description.trim()) return null;
@@ -27,21 +28,7 @@ export function AdditionalSection({ section, anchors }: {
 }) {
   switch (section.type) {
     case "gallery":
-      return (
-        <section className="builder-content">
-          <SectionHeading copy={section.config} />
-          {section.config.images.length ? (
-            <div className="builder-gallery" data-stagger style={{ gridTemplateColumns: `repeat(${section.config.columns}, minmax(0, 1fr))` }}>
-              {section.config.images.map(item => (
-                <figure key={item.id}>
-                  <StorefrontImage image={item.image} />
-                  {item.caption.trim() && <figcaption>{item.caption}</figcaption>}
-                </figure>
-              ))}
-            </div>
-          ) : <p className="builder-empty">Add images to the gallery.</p>}
-        </section>
-      );
+      return <StoreGallery sectionId={section.id} settings={section.config} anchors={anchors} />;
     case "imageText":
       return (
         <section className="builder-content builder-image-text" data-placement={section.config.placement}>
@@ -99,6 +86,35 @@ export function AdditionalSection({ section, anchors }: {
         {section.config.divider && <span style={{ background: section.config.lineColor }} />}
       </div>;
   }
+}
+
+function StoreGallery({ sectionId, settings, anchors }: { sectionId: string; settings: StoreSection<"gallery">["config"]; anchors: readonly string[] }) {
+  const brands = settings.presentation === "Brands";
+  function tile(item: (typeof settings.images)[number]) {
+    const link = storefrontLink(item.url, anchors);
+    const content = brands ? (
+      <span className="store-partner-wordmark">
+        {item.image.url || item.image.upload ? <StorefrontImage image={item.image} /> : item.caption}
+      </span>
+    ) : (
+      <figure>
+        <StorefrontImage image={item.image} />
+        {item.caption.trim() && <figcaption>{item.caption}{link && <ArrowUpRight size={14} aria-hidden="true" />}</figcaption>}
+      </figure>
+    );
+    return link ? <a {...link} className="store-gallery-link">{content}</a> : content;
+  }
+
+  return (
+    <section className="builder-content store-gallery-section" data-presentation={settings.presentation}>
+      <SectionHeading copy={settings} />
+      {settings.images.length === 0 ? <p className="builder-empty">Add images to the gallery.</p> : brands ? (
+        <Carousel sectionId={sectionId} label={settings.title || "Brand logos"} items={settings.images} settings={settings.playback} perView={settings.columns} render={tile} />
+      ) : <div className="builder-gallery" data-stagger style={{ gridTemplateColumns: `repeat(${settings.columns}, minmax(0, 1fr))` }}>
+        {settings.images.map(item => <div key={item.id}>{tile(item)}</div>)}
+      </div>}
+    </section>
+  );
 }
 
 function Newsletter({ config }: { config: StoreSection<"newsletter">["config"] }) {

@@ -1,5 +1,5 @@
 import { Columns2, GalleryHorizontalEnd, Image, Images, Mail, Megaphone, MessageCircleQuestion, Quote, SeparatorHorizontal, ShoppingBag, Text, Presentation } from "lucide-react";
-import type { CarouselOptions, SectionAnimation, Slide, SectionKind, SectionImage, SectionLayout, StoreSection } from "@/types/store-section";
+import type { CarouselOptions, ProductCardStyle, SectionAnimation, Slide, SectionKind, SectionImage, SectionLayout, StoreSection } from "@/types/store-section";
 import { products } from "./products";
 
 export const sectionLibrary = {
@@ -31,10 +31,16 @@ export const defaultAnimation: SectionAnimation = {
 
 export const defaultPlayback: CarouselOptions = {
   transition: "Slide", interval: 5, autoplay: false, loop: true, arrows: true, dots: true,
+  direction: "Right to left", duration: 420, easing: "Ease in out",
+  pauseOnHover: true, pauseOnFocus: true, gap: 16, mobileItems: 1, tabletItems: 2,
+};
+
+export const defaultCardStyle: ProductCardStyle = {
+  radius: 2, ratio: "Portrait", hover: "Lift", shadow: "Soft", secondary: true, badges: true, quickView: true, wishlist: true, columns: 4, gap: 20,
 };
 
 export function newSlide(id: string): Slide {
-  return { id, title: "New slide", description: "", button: "", buttonUrl: "", image: sectionImage() };
+  return { id, eyebrow: "", title: "New slide", description: "", button: "", buttonUrl: "", image: sectionImage() };
 }
 
 export function sectionId() {
@@ -68,14 +74,15 @@ export function createSection(type: SectionKind, id = sectionId()): StoreSection
           title: "Featured products",
           description: "The pieces we keep coming back to.",
           showPrices: true,
-          count: products.length,
+          count: 4,
           selectedIds: products.map(product => product.id),
+          card: { ...defaultCardStyle },
         },
       };
     case "slideshow":
       return { ...base, type, config: {
         title: "Inside the collection", description: "Meet the pieces designed to live with you.",
-        playback: { ...defaultPlayback },
+        playback: { ...defaultPlayback }, presentation: "Split",
         slides: [
           { ...newSlide("everyday"), title: "Everyday, elevated.", description: "A quieter take on everyday dressing.",
             button: "Explore the collection", buttonUrl: "#featured",
@@ -87,14 +94,15 @@ export function createSection(type: SectionKind, id = sectionId()): StoreSection
     case "productCarousel":
       return { ...base, type, config: {
         title: "Browse the collection", description: "A closer look at three everyday staples.",
-        showPrices: true, count: products.length, selectedIds: products.map(product => product.id),
+        showPrices: true, count: 8, selectedIds: products.map(product => product.id),
         perView: 2, playback: { ...defaultPlayback },
+        card: { ...defaultCardStyle },
       } };
     case "gallery":
       return { ...base, type, config: {
-        title: "A closer look", description: "The details that make our everyday pieces worth keeping.", columns: 3,
-        images: products.map(product => ({
-          id: product.id, caption: product.name, image: sectionImage(product.image, product.imageAlt),
+        title: "A closer look", description: "The details that make our everyday pieces worth keeping.", columns: 3, presentation: "Gallery", playback: { ...defaultPlayback },
+        images: products.slice(0, 3).map(product => ({
+          id: product.id, caption: product.name, url: "", image: sectionImage(product.image, product.imageAlt),
         })),
       } };
     case "imageText":

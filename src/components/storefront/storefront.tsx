@@ -1,14 +1,16 @@
 import type { CSSProperties } from "react";
-import { defaultTheme, products } from "@/data/storefront";
+import { defaultTheme } from "@/data/storefront";
+import { pickProducts } from "@/data/products";
 import { readableInk, storefrontColors } from "@/lib/storefront-colors";
 import { newTabDescription } from "@/lib/storefront-links";
 
-import { useThemeEditor } from "@/state/theme-editor-state";
+
 import type { StoreSection } from "@/types/store-section";
-import type { ThemeFont } from "@/types/theme";
+import type { ThemeConfig, ThemeFont } from "@/types/theme";
 import { AnimatedSection } from "./animated-section";
 import { ProductCarousel, Slideshow } from "./carousel-sections";
 import { AdditionalSection } from "./additional-sections";
+import { ProductInteractions } from "./product-interactions";
 import { FeaturedProducts } from "./featured-products";
 import { StorefrontFooter } from "./storefront-footer";
 import { StorefrontHeader } from "./storefront-header";
@@ -26,15 +28,15 @@ function SectionContent({ section, anchors }: { section: StoreSection; anchors: 
   switch (section.type) {
     case "hero": return <StorefrontHero hero={section.config} anchors={anchors} />;
     case "products": return <FeaturedProducts settings={section.config}
-      products={products.filter(product => section.config.selectedIds.includes(product.id)).slice(0, section.config.count)} />;
-    case "slideshow": return <Slideshow settings={section.config} anchors={anchors} />;
-    case "productCarousel": return <ProductCarousel settings={section.config} />;
+      products={pickProducts(section.config.selectedIds, section.config.count)} />;
+    case "slideshow": return <Slideshow sectionId={section.id} settings={section.config} anchors={anchors} />;
+    case "productCarousel": return <ProductCarousel sectionId={section.id} settings={section.config} />;
     default: return <AdditionalSection section={section} anchors={anchors} />;
   }
 }
 
-export function Storefront() {
-  const { theme: { general, header, footer, sections } } = useThemeEditor();
+export function Storefront({ theme }: { theme: ThemeConfig }) {
+  const { general, header, footer, sections } = theme;
   const name = general.name.trim() || defaultTheme.general.name;
   const visible = sections.filter(section => section.enabled);
   const surface = general.background || general.secondary;
@@ -58,8 +60,10 @@ export function Storefront() {
   return (
     <article id="storefront-home" className="storefront" data-button-style={general.buttonStyle} data-smooth={general.smoothScroll} aria-label={`${name} storefront`}
       aria-describedby={general.description.trim() ? "storefront-description" : undefined} style={style}>
+      <h1 className="sr-only">{name}</h1>
       {general.description.trim() && <p id="storefront-description" className="sr-only">{general.description}</p>}
       <span id={newTabDescription} className="sr-only">Opens in a new tab.</span>
+      <ProductInteractions>
       <StorefrontHeader header={header} name={name} description={general.description} tagline={general.tagline} anchors={anchors} primary={general.primary} surface={surface} />
       {visible.map(section => {
         const defaultBackground = section.type === "hero" || section.type === "slideshow"
@@ -78,6 +82,7 @@ export function Storefront() {
         </AnimatedSection>;
       })}
       <StorefrontFooter footer={footer} name={name} anchors={anchors} defaultInk={ink} />
+      </ProductInteractions>
     </article>
   );
 }
