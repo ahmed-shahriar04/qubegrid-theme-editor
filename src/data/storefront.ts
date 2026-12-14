@@ -1,0 +1,70 @@
+import type { ThemeConfig } from "@/types/theme";
+import { createSection } from "./section-library";
+
+export { products } from "./products";
+
+export const defaultTheme: ThemeConfig = {
+  general: {
+    name: "Urban Studio",
+    description: "Considered essentials for everyday living.",
+    tagline: "",
+    primary: "#25231F",
+    secondary: "#FFFFFF",
+    accent: "#8B5739",
+    background: "",
+    text: "",
+    font: "Inter",
+    fontSize: 16,
+    fontWeight: 400,
+    buttonStyle: "Filled",
+    buttonRadius: 4,
+    sectionSpacing: 0,
+    width: "Full",
+    faviconUrl: "",
+    smoothScroll: true,
+    loading: { style: "None", color: "#8B5739", label: "Loading Urban Studio" },
+  },
+  header: {
+    logoUrl: "",
+    logoUpload: null,
+    logoWidth: 144,
+    logoAlignment: "Left",
+    showAnnouncement: true,
+    announcement: "Complimentary shipping on orders over $100",
+    announcementBackground: "",
+    announcementText: "",
+    announcementMotion: false,
+    navigation: [
+      { id: "shop", label: "Shop", url: "#featured" },
+      { id: "collections", label: "Collections", url: "#collection" },
+      { id: "about", label: "About", url: "#about" },
+    ],
+    background: "",
+    text: "",
+    height: 57,
+    spacing: 6,
+    sticky: false,
+  },
+  footer: {
+    description: "Considered essentials for everyday living.",
+    copyright: "© 2026 Urban Studio",
+    socials: [
+      { id: "instagram", label: "Instagram", url: "" },
+      { id: "facebook", label: "Facebook", url: "" },
+      { id: "pinterest", label: "Pinterest", url: "" },
+    ],
+    links: [],
+    logoUrl: "",
+    logoUpload: null,
+    email: "",
+    phone: "",
+    address: "",
+    background: "",
+    text: "",
+    layout: "Columns",
+    columns: 2,
+    backToTop: false,
+  },
+  sections: [createSection("hero", "collection"), createSection("products", "featured")],
+};
+
