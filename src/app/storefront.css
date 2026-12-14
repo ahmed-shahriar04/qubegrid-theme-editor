@@ -288,15 +288,6 @@ html:has(.storefront[data-smooth="false"]), .preview-stage:has(.storefront[data-
 .builder-testimonials figure { padding: 16px; border: 1px solid color-mix(in srgb, currentColor 22%, transparent); border-radius: 6px; }
 .builder-testimonials blockquote { font: 400 1.1em/1.45 var(--store-display-font); }
 .builder-testimonials figcaption { display: grid; margin-top: 12px; font-size: 0.76em; }
-.builder-faq details { padding-block: 10px; border-bottom: 1px solid color-mix(in srgb, currentColor 22%, transparent); }
-.builder-faq summary { cursor: pointer; }
-.builder-faq details > p { margin-top: 6px; white-space: pre-line; }
-.builder-newsletter form { margin-top: 10px; }
-.builder-newsletter form label { display: block; font-size: 0.75em; }
-.builder-newsletter-row { display: flex; margin-top: 4px; gap: 6px; flex-wrap: wrap; }
-.builder-newsletter-row input { flex: 1; min-width: min(100%, 140px); max-width: 300px; border: 1px solid currentColor; border-radius: 4px; padding: 6px 10px; }
-.builder-newsletter-row .store-cta { margin-top: 0; cursor: pointer; }
-.builder-newsletter-feedback { min-height: 1.5em; margin-top: 6px; font-size: 0.78em; }
 .builder-spacer { display: grid; align-items: center; }
 .builder-spacer span { height: 1px; width: 100%; }
 .builder-empty { font-size: 0.8em; }
@@ -472,7 +463,73 @@ html:has(.storefront[data-smooth="false"]), .preview-stage:has(.storefront[data-
 .storefront .store-cta { min-height: 43px; padding: 8px 15px; }
 .storefront .builder-footer { padding: clamp(28px, 5cqw, 66px) var(--store-content-inset); gap: clamp(12px, 2.4cqw, 32px); }
 .storefront .builder-footer-end { justify-self: start; }
-.storefront .builder-faq, .storefront .builder-newsletter form { max-width: 660px; margin-inline: auto; }
+.builder-newsletter-card, .builder-faq-section {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: clamp(22px, 6cqw, 84px);
+}
+.builder-newsletter-card {
+  align-items: center;
+  padding: clamp(22px, 4.8cqw, 66px);
+  border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+  background: color-mix(in srgb, currentColor 5%, transparent);
+}
+.builder-newsletter-card .builder-section-heading, .builder-faq-section .builder-section-heading { margin: 0; }
+.builder-newsletter-icon, .builder-faq-icon {
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  border-radius: 50%;
+}
+.builder-newsletter-icon { inline-size: 46px; block-size: 46px; margin-block-end: 16px; }
+.builder-newsletter form { min-inline-size: 0; text-align: start; }
+.builder-newsletter form label { display: block; font-size: 0.83em; font-weight: 600; }
+.builder-newsletter-row { display: flex; gap: 8px; margin-block: 8px 10px; flex-wrap: wrap; }
+.builder-newsletter-row input {
+  flex: 1 1 12rem;
+  min-inline-size: 0;
+  min-block-size: 48px;
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, currentColor 54%, transparent);
+  border-radius: 4px;
+  background: transparent;
+}
+.builder-newsletter-row input::placeholder { color: currentColor; opacity: .74; }
+.builder-newsletter-row .store-cta { margin: 0; min-block-size: 48px; max-inline-size: 100%; cursor: pointer; }
+.storefront[data-button-style="Outline"] .builder-newsletter-row .store-cta { color: inherit; }
+.builder-newsletter form > p { font-size: 0.79em; }
+.builder-newsletter-feedback:not(:empty) { margin-block-start: 6px; font-weight: 600; }
+.builder-faq-section { align-items: start; padding-block-start: clamp(20px, 2.6cqw, 40px); }
+.builder-faq { border-block-start: 1px solid color-mix(in srgb, currentColor 24%, transparent); }
+.builder-faq details { border-block-end: 1px solid color-mix(in srgb, currentColor 24%, transparent); }
+.builder-faq summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 58px;
+  padding-block: 10px;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+.builder-faq summary::-webkit-details-marker { display: none; }
+.builder-faq-icon { flex: none; inline-size: 32px; block-size: 32px; }
+.builder-faq details:not([open]) .builder-faq-icon svg:last-child,
+.builder-faq details[open] .builder-faq-icon svg:first-child { display: none; }
+.builder-faq details > p { margin: 0 0 16px; max-inline-size: 62ch; line-height: 1.55; white-space: pre-line; }
+.builder-newsletter :is(input, button):focus-visible, .builder-faq summary:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+@container storefront (max-width: 700px) {
+  .builder-newsletter-card, .builder-faq-section { grid-template-columns: minmax(0, 1fr); }
+}
+@container storefront (max-width: 450px) {
+  .builder-newsletter-row { flex-direction: column; }
+  .builder-newsletter-row input { flex-basis: auto; inline-size: 100%; }
+  .builder-newsletter-row .store-cta { justify-content: center; }
+}
 
 @media (prefers-reduced-motion: no-preference) {
   .store-nav-drawer[open] { animation: storefront-drawer-in 190ms ease-out; }

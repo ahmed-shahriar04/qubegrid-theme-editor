@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Mail, Minus, Plus } from "lucide-react";
 import { storefrontLink } from "@/lib/storefront-links";
 import type { SectionAction, SectionCopy, StoreSection } from "@/types/store-section";
 import { StorefrontImage } from "./storefront-image";
@@ -70,11 +70,15 @@ export function AdditionalSection({ section, anchors }: {
       );
     case "faq":
       return (
-        <section className="builder-content">
+        <section className="builder-content builder-faq-section">
           <SectionHeading copy={section.config} />
           {section.config.entries.length ? <div className="builder-faq" data-stagger>
             {section.config.entries.map(item => <details key={item.id}>
-              <summary>{item.question || "Untitled question"}</summary><p>{item.answer}</p>
+              <summary>
+                <span>{item.question || "Untitled question"}</span>
+                <span className="builder-faq-icon" aria-hidden="true"><Plus size={17} /><Minus size={17} /></span>
+              </summary>
+              <p>{item.answer}</p>
             </details>)}
           </div> : <p className="builder-empty">Add a question to this section.</p>}
         </section>
@@ -123,20 +127,27 @@ function Newsletter({ config }: { config: StoreSection<"newsletter">["config"] }
 
   return (
     <section className="builder-content builder-newsletter">
-      <SectionHeading copy={config} />
-      <p id={`${id}-note`}>Newsletter preview. Addresses are not sent or stored.</p>
-      <form aria-describedby={`${id}-note`} onSubmit={event => {
-        event.preventDefault();
-        event.currentTarget.reset();
-        setSubmitted(true);
-      }}>
-        <label htmlFor={id}>Email address</label>
-        <div className="builder-newsletter-row">
-          <input id={id} type="email" required placeholder={config.placeholder} autoComplete="email" onChange={() => setSubmitted(false)} />
-          <button className="store-cta" type="submit">{config.button.trim() || "Submit preview"}</button>
+      <div className="builder-newsletter-card">
+        <div className="builder-newsletter-intro">
+          <span className="builder-newsletter-icon"><Mail size={21} aria-hidden="true" /></span>
+          <SectionHeading copy={config} />
         </div>
-      </form>
-      <p className="builder-newsletter-feedback" role="status">{submitted ? config.success.trim() || "Preview complete." : ""}</p>
+        <form aria-describedby={`${id}-note`} onSubmit={event => {
+          event.preventDefault();
+          event.currentTarget.reset();
+          setSubmitted(true);
+        }}>
+          <label htmlFor={id}>Email address</label>
+          <div className="builder-newsletter-row">
+            <input id={id} type="email" required placeholder={config.placeholder} autoComplete="email" onChange={() => setSubmitted(false)} />
+            <button className="store-cta" type="submit">
+              {config.button.trim() || "Submit preview"}<ArrowRight size={16} aria-hidden="true" />
+            </button>
+          </div>
+          <p id={`${id}-note`}>Preview only. Your email stays in this tab.</p>
+          <p className="builder-newsletter-feedback" role="status">{submitted ? config.success.trim() || "Preview complete." : ""}</p>
+        </form>
+      </div>
     </section>
   );
 }
