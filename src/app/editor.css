@@ -82,7 +82,11 @@
 }
 
 @media (min-width: 801px) {
-  .editor-shell { transition: grid-template-columns 240ms ease; }
+  .editor-shell {
+    block-size: 100dvh;
+    grid-template-rows: auto minmax(0, 1fr);
+    transition: grid-template-columns 240ms ease;
+  }
   :root[data-sidebar-expanded] .editor-shell { --rail-width: 212px; }
 }
 
@@ -215,10 +219,6 @@
 
 .settings-panel {
   grid-area: settings;
-  position: sticky;
-  top: 18px;
-  align-self: start;
-  max-height: max(300px, calc(100dvh - 128px));
   overflow-y: auto;
   scrollbar-gutter: stable;
 }
@@ -307,11 +307,17 @@
 .preview-modes button:focus-visible { outline: 2px solid var(--ring); }
 .preview-modes button[aria-pressed="true"] { color: var(--secondary-foreground); background: var(--card); box-shadow: 0 1px 3px #0f172a14; }
 
-.preview-stage { padding: 16px; background: var(--editor-workspace); }
+.preview-stage { position: relative; padding: 16px; background: var(--editor-workspace); }
 .preview-stage:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
 
 @media (min-width: 801px) {
-  .preview-stage { max-height: max(280px, calc(100dvh - 190px)); overflow-y: auto; }
+  .editor-main { min-block-size: 0; }
+  .preview-panel {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    block-size: 100%;
+  }
+  .preview-stage { overflow-y: auto; }
 }
 
 @container (max-width: 365px) {
